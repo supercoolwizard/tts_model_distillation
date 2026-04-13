@@ -3,3 +3,4 @@ local_settings.env
 test_data
 test.py
 .DS_Store
+qwen_input_data
