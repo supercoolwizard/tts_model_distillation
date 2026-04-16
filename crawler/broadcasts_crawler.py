@@ -1,0 +1,61 @@
+import numpy as np
+import subprocess
+import os
+from pathlib import Path
+import json
+
+
+class BroadcastsCrawler:
+    def __init__(self, streamer_name, broadcasts_info_json):
+        self.streamer_name = streamer_name
+        self.broadcasts_info_json = broadcasts_info_json
+
+    def get_twitch_broadcasts(self):
+        cmd = ["twitch-dl", 
+                "videos", 
+                self.streamer_name, 
+                "--all", 
+                "--json"]
+        result = subprocess.run(cmd, capture_output=True, text=True, check=True)
+        
+        json_data = json.loads(result.stdout)
+        all_videos = []
+
+        video_entries = json_data.get("videos", [])
+
+        for video in video_entries:
+                data = {
+                    "title": video.get("title"),
+                    "id": video.get("id"),
+                    "url": video.get("url"),
+                    "lengthSeconds": video.get("lengthSeconds"),
+                    "game": (video.get("game") or {}).get("name", "Unknown"),
+                }
+                all_videos.append(data)
+
+        with open(self.broadcasts_info_json, "w") as f:
+            json.dump(all_videos, f, indent=4)
+        
+        return all_videos
+
+
+    def download_twitch_audio(self, video_url, save_dir, id):
+        save_dir.mkdir(parents=True, exist_ok=True)
+        save_file = save_dir / f"{id}_audio.mp3" 
+        
+        command = [
+            "yt-dlp",
+            "-x",
+            "--audio-format", "mp3",
+            "--audio-quality", "0",
+            "--concurrent-fragments", "10",
+            "-o", str(save_file),
+            "--newline",
+            "--progress",
+            video_url,
+        ]
+        
+        print(f"Starting audio download for: {video_url}")
+        subprocess.run(command, check=True)
+
+

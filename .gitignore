@@ -5,3 +5,8 @@ test.py
 .DS_Store
 qwen_input_data
 crawler/__pycache__
+__pycache__
+speach_to_text/__pycache__
+buffer
+
+test.sh
