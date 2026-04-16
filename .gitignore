@@ -4,3 +4,4 @@ test_data
 test.py
 .DS_Store
 qwen_input_data
+crawler/__pycache__
