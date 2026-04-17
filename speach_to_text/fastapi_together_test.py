@@ -1,14 +1,10 @@
+import httpx
 import os
 from fastapi import FastAPI, UploadFile, File, HTTPException
-import httpx
-from dotenv import load_dotenv, find_dotenv
-import json
-
-from together import Together
 import uvicorn
+from dotenv import load_dotenv
 
-
-load_dotenv('../local_settings.env')
+load_dotenv('local_settings.env')
 
 app = FastAPI()
 
@@ -17,21 +13,22 @@ TOGETHER_URL = "https://api.together.xyz/v1/audio/transcriptions"
 
 @app.post("/transcribe")
 async def transcribe_audio(file: UploadFile = File(...)):
-    if not TOGETHER_API_KEY:
-        raise HTTPException(status_code=500, detail="Together API Key not configured")
-
-    content = await file.read()
-
+    file_content = await file.read()
+    
     files = {
-        "file": (file.filename, content, file.content_type)
+        "file": (file.filename, file_content, file.content_type)
     }
+    
     data = {
         "model": "openai/whisper-large-v3",
         "language": "en",
-        "response_format": "json"
+        "response_format": "verbose_json",
+        "timestamp_granularities[]": "segment"
     }
+    
     headers = {
-        "Authorization": f"Bearer {TOGETHER_API_KEY}"
+        "Authorization": f"Bearer {TOGETHER_API_KEY}",
+        "User-Agent": "fastapi-app/1.0.0"
     }
 
     async with httpx.AsyncClient() as client:
@@ -45,11 +42,12 @@ async def transcribe_audio(file: UploadFile = File(...)):
             )
             response.raise_for_status()
             return response.json()
-            
+        
         except httpx.HTTPStatusError as e:
-            return {"error": "Together AI error", "details": e.response.text}
+            raise HTTPException(status_code=e.response.status_code, detail=e.response.text)
         except Exception as e:
-            return {"error": str(e)}
+            raise HTTPException(status_code=500, detail=str(e))
+
 
 if __name__ == "__main__":
     uvicorn.run(app, host="0.0.0.0", port=8000)

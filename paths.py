@@ -9,4 +9,5 @@ DUMMY_AUDIO_INPUT = DATA_PATH / DUMMY_ID / f"{DUMMY_ID}_audio.mp3"
 
 WORKING_DIR = Path("/Users/williamleonheart/Documents/tts_model_distillation/")
 BUFFER_PATH = WORKING_DIR / "buffer"
+TEMP_TRANSCRIPTS_PATH = WORKING_DIR / "temp_transcripts"
 

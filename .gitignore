@@ -8,5 +8,4 @@ crawler/__pycache__
 __pycache__
 speach_to_text/__pycache__
 buffer
-
-test.sh
+temp_transcripts
