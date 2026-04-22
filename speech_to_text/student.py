@@ -2,28 +2,25 @@ import librosa
 import torch
 from moonshine_voice import Transcriber, ModelArch, get_model_for_language
 import subprocess
-from paths import *
-from config import *
+from settings.paths import *
+from settings.config import *
 import json
 
-TRANSCRIPT_PATH = TEMP_TRANSCRIPTS_PATH / "dummy_slice_1_transcript_moonshine_raw.json"
-AUDIO_PATH = "/Users/williamleonheart/Documents/tts_model_distillation/buffer/dummy_slice_1.mp3"
-
-def run_transcription():
-    model_path, model_arch = get_model_for_language(LANGUAGE, wanted_model_arch=ModelArch.TINY)
+def run_transcription_student(language, audio_path, student_transcript):
+    model_path, model_arch = get_model_for_language(language, wanted_model_arch=ModelArch.TINY)
     transcriber = Transcriber(
         model_path=model_path, 
         model_arch=model_arch
     )
 
-    audio, sr = librosa.load(AUDIO_PATH, sr=16000)
+    audio, sr = librosa.load(audio_path, sr=16000)
 
     transcript = transcriber.transcribe_without_streaming(
         audio_data=audio,
         sample_rate=sr
     )
 
-    with open(TRANSCRIPT_PATH, "w", encoding="utf-8") as f:
+    with open(student_transcript, "w", encoding="utf-8") as f:
         local_data = []
 
         for id, line in enumerate(transcript.lines):
@@ -36,7 +33,7 @@ def run_transcription():
             local_data.append(data)
         
         global_data = {
-            "language": LANGUAGE,
+            "language": language,
             "duration": librosa.get_duration(y=audio, sr=sr),
             "text": " ".join(line["text"] for line in local_data),
             "segments": local_data,
@@ -48,4 +45,4 @@ def run_transcription():
 
 
 if __name__ == "__main__":
-    run_transcription()
+    run_transcription_student()

@@ -1,10 +1,22 @@
 from crawler.broadcasts_crawler import BroadcastsCrawler
 from pathlib import Path
-from paths import *
-from config import *
+from settings.paths import *
+from settings.config import *
+import subprocess
+
+def broadcast_normalization(audio_file):
+    cmd = [
+        "ffmpeg",
+        "-i", {audio_file},
+        "-ar", 16000,
+        audio_file
+    ]
+
+    subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
+
 
 if __name__ == "__main__":
-    crawler = BroadcastsCrawler(STREAMER_NAME, BROADCASTS_INFO)
+    crawler = BroadcastsCrawler(STREAMER_NAME, p.broadcasts_info)
     broadcasts_list = crawler.get_twitch_broadcasts()
 
     if not broadcasts_list:

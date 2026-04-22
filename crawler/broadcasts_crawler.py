@@ -6,9 +6,8 @@ import json
 
 
 class BroadcastsCrawler:
-    def __init__(self, streamer_name, broadcasts_info_json):
+    def __init__(self, streamer_name):
         self.streamer_name = streamer_name
-        self.broadcasts_info_json = broadcasts_info_json
 
     def get_twitch_broadcasts(self):
         cmd = ["twitch-dl", 
@@ -33,8 +32,8 @@ class BroadcastsCrawler:
                 }
                 all_videos.append(data)
 
-        with open(self.broadcasts_info_json, "w") as f:
-            json.dump(all_videos, f, indent=4)
+        # with open(broadcasts_info_json, "w") as f:
+        #     json.dump(all_videos, f, indent=4)
         
         return all_videos
 

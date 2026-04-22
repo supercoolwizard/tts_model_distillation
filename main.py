@@ -1,25 +1,37 @@
-import requests
+from crawler.broadcasts_crawler import BroadcastsCrawler
+from pathlib import Path
+from settings.paths import *
+from settings.config import *
+import subprocess
 import json
-from paths import *
+import requests
+from speech_to_text.student import *
+from crawler.buffer_maker import *
 
-URL = "http://127.0.0.1:8000/transcribe"
 
-TRANSCRIPT_PATH = TEMP_TRANSCRIPTS_PATH / "dummy_slice_1_transcript_whisper_large_raw.json"
-file_path = "/Users/williamleonheart/Documents/tts_model_distillation/buffer/dummy_slice_1.mp3"
+def broadcast_normalization(audio_file):
+    cmd = [
+        "ffmpeg",
+        "-i", audio_file,
+        "-ar", 16000,
+        audio_file
+    ]
 
-def send_file():
-    with open(file_path, "rb") as f:
+    subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
+
+
+def run_transcription_teacher(audio_file, port, teacher_transcript_path):
+    with open(audio_file, "rb") as f:
         files = {"file": f}
         
-        print(f"Sending {file_path} to FastAPI...")
-        response = requests.post(URL, files=files)
+        print(f"Sending {audio_file} to FastAPI...")
+        response = requests.post(port, files=files)
         
         if response.status_code == 200:
             print("Transcription Received:")
-
             data = response.json()
 
-            with open(TRANSCRIPT_PATH, "w", encoding="utf-8") as trans:
+            with open(teacher_transcript_path, "w", encoding="utf-8") as trans:
                 json.dump(data, trans, indent=4, ensure_ascii=False)
         else:
             print(f"Error: {response.status_code}")
@@ -27,4 +39,43 @@ def send_file():
 
 
 if __name__ == "__main__":
-    send_file()
+    crawler = BroadcastsCrawler(STREAMER_NAME)
+    broadcasts_list = crawler.get_twitch_broadcasts()
+
+    if not broadcasts_list:
+        print("Nothing to download")
+    else:
+        quota_count = 0
+
+        for entry in broadcasts_list:
+            if quota_count > QUOTA:
+                break
+            
+            broadcast_id = entry["id"]
+
+            p = get_run_paths(broadcast_id)
+
+            with open(p.broadcasts_info, "w") as f:
+                json.dump(broadcasts_list, f, indent=4)
+
+            url = BROADCASTS_BLUEPRINT + broadcast_id
+
+            crawler.download_twitch_audio(url, p.root, broadcast_id)
+            broadcast_normalization(p.audio_file)
+            
+            quota_count += entry["lengthSeconds"]
+            print(f"Total time downloaded: {quota_count} seconds")
+
+            #
+            run_transcription_teacher(p.audio_file, PORT, p.teacher_transcript)
+            run_transcription_student(LANGUAGE, p.audio_file, p.student_transcript)
+
+            #
+            global_chunks = audio_slices_finder(p.teacher_transcript)
+
+            buffer_and_metadata_maker(chunks_of_audio=global_chunks, 
+                                      audio_path=p.audio_file, 
+                                      metadata_path=p.metadata, 
+                                      buffer_dir=p.audio_buffer)
+
+

@@ -1,4 +1,5 @@
 local_settings.env
+settings/local_settings.env
 .vscode
 test_data
 test.py
@@ -9,3 +10,4 @@ __pycache__
 speach_to_text/__pycache__
 buffer
 data/
+archive
