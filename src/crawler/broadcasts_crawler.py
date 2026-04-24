@@ -9,7 +9,7 @@ class BroadcastsCrawler:
     def __init__(self, streamer_name):
         self.streamer_name = streamer_name
 
-    def get_twitch_broadcasts(self):
+    def get_twitch_broadcasts(self, path_to_json):
         cmd = ["twitch-dl", 
                 "videos", 
                 self.streamer_name, 
@@ -32,15 +32,18 @@ class BroadcastsCrawler:
                 }
                 all_videos.append(data)
 
-        # with open(broadcasts_info_json, "w") as f:
-        #     json.dump(all_videos, f, indent=4)
-        
-        return all_videos
+        with open(path_to_json, "w") as f:
+            json.dump(all_videos, f, indent=4)
 
 
     def download_twitch_audio(self, video_url, save_dir, id):
+        save_file = save_dir / f"{id}_audio.mp3"
+    
+        if save_file.exists():
+            print(f"File {save_file.name} already exists. Skipping.")
+            return False
+        
         save_dir.mkdir(parents=True, exist_ok=True)
-        save_file = save_dir / f"{id}_audio.mp3" 
         
         command = [
             "yt-dlp",

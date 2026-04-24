@@ -35,10 +35,7 @@ def run_transcription_teacher(audio_file, port, teacher_transcript_path):
             print(response.text)
 
 
-if __name__ == "__main__":
-    server_proc = Process(target=run_my_server)
-    server_proc.start()
-    
+if __name__ == "__main__":    
     crawler = BroadcastsCrawler(STREAMER_NAME)
     broadcasts_list = crawler.get_twitch_broadcasts()
 
