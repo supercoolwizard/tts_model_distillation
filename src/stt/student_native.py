@@ -2,8 +2,8 @@ import librosa
 import torch
 from moonshine_voice import Transcriber, ModelArch, get_model_for_language
 import subprocess
-from settings.paths import *
-from settings.config import *
+from src.settings.paths import *
+from src.settings.config import *
 import json
 
 def run_transcription_student(language, audio_path, student_transcript):
@@ -45,4 +45,5 @@ def run_transcription_student(language, audio_path, student_transcript):
 
 
 if __name__ == "__main__":
-    run_transcription_student()
+    pass
+    # run_transcription_student()

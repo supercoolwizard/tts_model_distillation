@@ -11,3 +11,5 @@ speach_to_text/__pycache__
 buffer
 data/
 archive
+.venv
+src/settings/local_settings.env

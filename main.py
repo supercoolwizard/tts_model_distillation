@@ -1,23 +1,20 @@
-from crawler.broadcasts_crawler import BroadcastsCrawler
+from src.crawler.broadcasts_crawler import BroadcastsCrawler
 from pathlib import Path
-from settings.paths import *
-from settings.config import *
+from src.settings.paths import *
+from src.settings.config import *
 import subprocess
 import json
 import requests
 from speech_to_text.student import *
-from crawler.buffer_maker import *
+from src.utils.buffer_maker import *
+import os
+from multiprocessing import Process
+import uvicorn
+from speech_to_text.teacher import app
 
 
-def broadcast_normalization(audio_file):
-    cmd = [
-        "ffmpeg",
-        "-i", audio_file,
-        "-ar", 16000,
-        audio_file
-    ]
-
-    subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
+def run_my_server():
+    uvicorn.run(app, host="0.0.0.0", port=8000)
 
 
 def run_transcription_teacher(audio_file, port, teacher_transcript_path):
@@ -39,6 +36,9 @@ def run_transcription_teacher(audio_file, port, teacher_transcript_path):
 
 
 if __name__ == "__main__":
+    server_proc = Process(target=run_my_server)
+    server_proc.start()
+    
     crawler = BroadcastsCrawler(STREAMER_NAME)
     broadcasts_list = crawler.get_twitch_broadcasts()
 
@@ -60,11 +60,12 @@ if __name__ == "__main__":
 
             url = BROADCASTS_BLUEPRINT + broadcast_id
 
-            crawler.download_twitch_audio(url, p.root, broadcast_id)
-            broadcast_normalization(p.audio_file)
+            if os.path.isdir(p.root) is False and len(os.listdir(p.root)) == 0:
+                crawler.download_twitch_audio(url, p.root, broadcast_id)
+                broadcast_normalization(p.audio_file)
             
-            quota_count += entry["lengthSeconds"]
-            print(f"Total time downloaded: {quota_count} seconds")
+                quota_count += entry["lengthSeconds"]
+                print(f"Total time downloaded: {quota_count} seconds")
 
             #
             run_transcription_teacher(p.audio_file, PORT, p.teacher_transcript)
@@ -77,5 +78,6 @@ if __name__ == "__main__":
                                       audio_path=p.audio_file, 
                                       metadata_path=p.metadata, 
                                       buffer_dir=p.audio_buffer)
-
+        
+    server_proc.terminate()
 

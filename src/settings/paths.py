@@ -1,7 +1,7 @@
 from pathlib import Path
 from types import SimpleNamespace
 
-DATA_PATH = Path("/Users/williamleonheart/Documents/tts_twitch_data/data/")
+DATA_PATH = Path("/Users/williamleonheart/Documents/tts_model_distillation/data/")
 
 def get_run_paths(run_id: str):
     run_dir = DATA_PATH / run_id
@@ -14,7 +14,3 @@ def get_run_paths(run_id: str):
         student_transcript = run_dir / "student_transcript.json",
         broadcasts_info = DATA_PATH / "streamer_data.json"
     )
-
-# dummy_id = "2745552628"
-# p = get_run_paths(dummy_id)
-
