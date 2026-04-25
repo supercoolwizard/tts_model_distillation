@@ -3,7 +3,7 @@ import subprocess
 
 
 def broadcast_normalization(audio_file):
-    temp_file = f"{audio_file}.temp.wav"
+    temp_file = f"{audio_file}.temp.mp3"
 
     cmd = [
         "ffmpeg",

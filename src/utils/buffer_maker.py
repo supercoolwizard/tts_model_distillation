@@ -7,8 +7,8 @@ import pandas as pd
 class BufferMaker:
     def __init__(self, transcript_path, audio_path, metadata_path, buffer_dir):
         self.transcript_path = transcript_path
-        self.audio_path = audio_path, 
-        self.metadata_path = metadata_path, 
+        self.audio_path = audio_path
+        self.metadata_path = metadata_path
         self.buffer_dir = buffer_dir
 
         self.chunks_of_audio = self.audio_slices_finder()
@@ -83,18 +83,3 @@ class BufferMaker:
             subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
         
         metadata.to_csv(self.metadata_path, index=False)
-
-
-# if __name__ == "__main__":
-    
-#     buff = BufferMaker(transcript_path=, 
-#                        audio_path=, 
-#                        metadata_path=, 
-#                        buffer_dir=)
-    
-#     buff.buffer_maker()
-
-#     # buffer_and_metadata_maker(chunks_of_audio=global_chunks, 
-#     #                           audio_path=p.audio_file, 
-#     #                           metadata_path=p.metadata, 
-#     #                           buffer_dir=p.audio_buffer)
