@@ -1,7 +1,7 @@
 from src.settings.config import *
 from src.utils.broadcast_blueprint import *
 from src.utils.buffer_maker_simple import *
-from src.stt.student_piecewise import *
+from stt.student.student_piecewise import *
 import csv
 import pandas as pd
 from tqdm import tqdm
@@ -17,5 +17,8 @@ blueprint.setup_filesystem()
 sm = StudentModel("UsefulSensors/moonshine-tiny")
 
 df = pd.read_csv(blueprint.metadata)
-df["transcription"] = [sm.forward(path)['text'] for path in tqdm(df['file_path'])]
+
+for path in tqdm(df['file_path']):
+    df["student_transcript"] = sm.forward(path)['text']
+
 df.to_csv(blueprint.metadata, index=False)

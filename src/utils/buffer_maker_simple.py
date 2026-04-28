@@ -50,7 +50,6 @@ class BufferMaker:
             records.append({
                 "file_path": output_path,
                 "file_name": output_path.name,
-                "transcription": "placeholder"
             })
 
         pd.DataFrame(records).to_csv(self.metadata_path, index=False)
