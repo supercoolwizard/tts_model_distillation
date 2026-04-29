@@ -1,7 +1,7 @@
 from src.settings.config import *
 from src.utils.broadcast_blueprint import *
 from src.utils.buffer_maker_vad import *
-from src.stt.student_piecewise import *
+from stt.student.student_piecewise import *
 import csv
 import pandas as pd
 from tqdm import tqdm

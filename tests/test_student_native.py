@@ -1,7 +1,7 @@
 from src.crawler.broadcasts_crawler import *
 from src.utils.broadcast_blueprint import *
 from src.settings.config import *
-from src.stt.student_native import *
+from stt.student.student_native import *
 
 with open(BROADCASTS_INFO_PATH, "r") as f:
     data = json.load(f)

@@ -36,8 +36,9 @@ class BroadcastsCrawler:
             json.dump(all_videos, f, indent=4)
 
 
-    def download_twitch_audio(self, video_url, save_dir, id):
+    def download_twitch_audio(self, video_url, save_dir, id, time_range):
         save_file = save_dir / f"{id}_audio.mp3"
+        start, end = time_range
     
         if save_file.exists():
             print(f"File {save_file.name} already exists. Skipping.")
@@ -54,6 +55,8 @@ class BroadcastsCrawler:
             "-o", str(save_file),
             "--newline",
             "--progress",
+            "--download-sections", f"*{start}-{end}",
+            "--force-keyframes-at-cuts",
             video_url,
         ]
         
