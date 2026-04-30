@@ -3,7 +3,7 @@ from src.utils.broadcast_blueprint import *
 from src.utils.buffer_maker_simple import *
 from stt.student.student_piecewise import *
 from stt.teacher.together_ai.teacher import *
-from src.crawler.broadcasts_crawler import *
+from crawler.crawler import *
 import pandas as pd
 from tqdm import tqdm
 import os

@@ -1,4 +1,4 @@
-from src.crawler.broadcasts_crawler import *
+from crawler.crawler import *
 from src.utils.broadcast_blueprint import *
 from src.settings.config import *
 from stt.student.student import *
